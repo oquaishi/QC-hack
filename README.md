@@ -2,8 +2,6 @@
 
 Pick the best card in your wallet for every purchase, stack the best coupon on top, and see the rewards you missed. See [PROJECT.md](PROJECT.md) for the product, [PLANNING.md](PLANNING.md) for the plan, and [docs/API.md](docs/API.md) for the API contract.
 
-> **Everything is simulated.** Cards, stores, locations, coupons, payments, and transaction history are demo data. No real payment is processed and no coupon is a verified offer.
-
 **Live demo:** [creditmaxx.ing](https://www.creditmaxx.ing/)
 
 ## My contributions
