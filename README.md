@@ -4,6 +4,17 @@ Pick the best card in your wallet for every purchase, stack the best coupon on t
 
 > **Everything is simulated.** Cards, stores, locations, coupons, payments, and transaction history are demo data. No real payment is processed and no coupon is a verified offer.
 
+**Live demo:** [creditmaxx.ing](https://www.creditmaxx.ing/)
+
+## My contributions
+
+Built at QC Hack by a team of five. This is my fork of the [team repo](https://github.com/AymanAhsan/QC-hack). My work:
+
+- **Rewards engine and backend.** Set up the FastAPI backend and wrote the rewards engine as pure functions. It filters out cards the store's network does not accept, ranks the rest by real yield (multiplier × cents per point), and stacks the best coupon on top. Built the core API routers.
+- **API contract and frontend shell.** Wrote the API contract ([docs/API.md](docs/API.md)) and built the React + TypeScript app shell, navigation, and the typed client that matches the contract.
+- **Wallet features.** Added the card benefits sheet and the responsive desktop layout, and fixed the hold-to-pay timing.
+- **Integration.** Reviewed and merged teammates' branches (database persistence and the Missed tracker, the Gemini cart scan, the Deals feed, the Wallet UI) and adapted them to the API contract.
+
 ## Stack
 
 - Frontend: React + Vite + TypeScript PWA, Tailwind CSS, Motion (`frontend/`)
