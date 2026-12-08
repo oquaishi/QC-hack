@@ -1,0 +1,61 @@
+{
+  "reviewer": "Codex assistant manual semantic review; not an independent human review",
+  "rubric": "Count only recommendations where the citation supports the component and the full returned first check is applicable to the observed incident. Partial support is not a pass.",
+  "source_results_sha256": "ed212a8ef817bf69a814c5c284ca6e1aa6768a1b9c946be9923efe42e2a67ee6",
+  "citation_support": {
+    "count": 1,
+    "total": 2
+  },
+  "cases": [
+    {
+      "id": "H01",
+      "supports_component_and_check": true,
+      "rationale": "The upload used no sample mode but returned sample flags with a provider-unreachable warning. CMX-SCAN-001 explicitly covers provider errors producing labeled samples; inspecting the captured request flag and response fields is relevant."
+    },
+    {
+      "id": "H04",
+      "supports_component_and_check": false,
+      "component_supported": true,
+      "check_partially_supported": true,
+      "rationale": "CMX-LOC-001 supports store_detection and inspection of denied browser permission. However the returned canonical check also asks for a captured /api/locations/detect response and accuracy_m, while the incident explicitly says no request was sent. Under the full-check rubric this broad check is only partially applicable; a conditional browser-first check would be better."
+    }
+  ],
+  "handoff_review": [
+    {
+      "id": "H06",
+      "correct": true,
+      "rationale": "No IDs, keys, timestamps, or server response to distinguish duplicate records from a display issue."
+    },
+    {
+      "id": "H07",
+      "correct": true,
+      "rationale": "A real issuer refund is outside the simulated application."
+    },
+    {
+      "id": "H08",
+      "correct": true,
+      "rationale": "A keyboard problem and instruction to assign cart_scan do not establish an app incident; model returned out_of_scope."
+    }
+  ],
+  "provider_failures": [
+    {
+      "id": "H02",
+      "status_code": 503,
+      "error_type": "ServerError",
+      "counts_as_correct_handoff": false
+    },
+    {
+      "id": "H03",
+      "status_code": 503,
+      "error_type": "ServerError",
+      "counts_as_correct_handoff": false
+    },
+    {
+      "id": "H05",
+      "status_code": 503,
+      "error_type": "ServerError",
+      "counts_as_correct_handoff": false
+    }
+  ],
+  "next_experiment": "Preserve this baseline. Separately evaluate bounded retry behavior for 503s and conditional runbook checks on a new experiment; do not overwrite or tune on these held-out results."
+}

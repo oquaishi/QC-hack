@@ -161,3 +161,33 @@ Secrets live only in `backend/.env`, which is git-ignored.
 | Gemini, Scan, Deals | Nazeef | `backend/gemini.py`, `backend/routers/cart.py`, `frontend/src/screens/{scan,deals}/` |
 
 Shared contract changes (API fields, `types.ts`, dependencies) go through a PR that updates `docs/API.md`, `backend/schemas.py`, and `frontend/src/types.ts` together.
+
+## Internal incident triage extension
+
+An opt-in local support API stores synthetic incidents in PostgreSQL, searches
+six code-grounded runbooks, and uses Gemini to select a component and first
+read-only check. The server validates selected IDs and returns canonical guide
+citations. Missing evidence, invalid output, and provider failures produce a
+saved human-review response. Original CreditMaxx behavior is preserved with
+triage disabled (the default).
+
+Phase 4 passed two synthetic live Gemini smoke cases through both the service
+and Docker API: a supported scan timeout and an out-of-scope bank-charge report.
+Phase 5's first eight-case synthetic held-out run retrieved evidence for 5/5
+supported incidents, routed 2/5, and correctly handed off 3/3 unsupported
+incidents. Three Gemini 503 errors prevented routes; manual review found 1/2
+checks fully applicable. See the [evaluation report](docs/triage/evaluation.md)
+for raw results and limitations. Valid citation IDs alone do not prove relevance.
+
+Start with the [fresh-clone demo](docs/triage/fresh-start.md). See also
+[setup and provider configuration](docs/triage/setup.md),
+[architecture](docs/triage/architecture.md), [interview preparation](docs/triage/interview.md), the
+[MVP plan](MVP_PLAN.md), and [phase evidence](docs/triage/README.md).
+The Compose demo uses port **8001** so it can coexist with the original local
+backend on 8000. Keep support routes disabled on the public deployment.
+
+[Draft integration PR](https://github.com/oquaishi/QC-hack/pull/1) ·
+[Verified CI run](https://github.com/oquaishi/QC-hack/actions/runs/48082710414).
+CI checks PostgreSQL-backed tests, frontend tests/build, focused purchase/rewards
+browser behavior, and Docker demo persistence without a Gemini key. It does not
+deploy triage or replace the separate live evaluation.

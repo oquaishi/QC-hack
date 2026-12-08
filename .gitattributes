@@ -1,0 +1,2 @@
+# Preserve experiment bytes so recorded checksums survive Windows/Linux checkouts.
+docs/triage/experiments/** -text whitespace=cr-at-eol

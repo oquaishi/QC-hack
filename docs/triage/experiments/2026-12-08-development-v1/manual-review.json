@@ -1,0 +1,50 @@
+{
+  "reviewer": "Codex assistant manual semantic review; not an independent human review",
+  "source_results_sha256": "77ca027e2a15352d736dfa194625ca17fff602e1caf4fd35a46e1ad53448b679",
+  "citation_support": {
+    "count": 7,
+    "total": 7
+  },
+  "cases": [
+    {
+      "id": "D01",
+      "supports_component_and_check": true,
+      "rationale": "The captured timeout warning and labeled sample match the scan fallback passage; checking request and response flags distinguishes fallback from explicit sample mode."
+    },
+    {
+      "id": "D02",
+      "supports_component_and_check": true,
+      "rationale": "The failed save and removed optimistic preview match the transaction lifecycle passage; examining the existing save response distinguishes persistence failure from display-only absence."
+    },
+    {
+      "id": "D03",
+      "supports_component_and_check": true,
+      "rationale": "Different keys and distinct HTTP 201 IDs match the guide on new attempts versus idempotent retries; comparing keys and responses addresses the reported duplicate records."
+    },
+    {
+      "id": "D04",
+      "supports_component_and_check": true,
+      "rationale": "The reported winner conflicts with the selected merchant network allowlist; the guide documents eligibility and supports inspecting the same recommendation and wallet network fields."
+    },
+    {
+      "id": "D05",
+      "supports_component_and_check": true,
+      "rationale": "450 metres exceeds the documented 200-metre cutoff and the observed status is low_accuracy; the guide supports inspecting detection inputs/status without storing coordinates."
+    },
+    {
+      "id": "D07",
+      "supports_component_and_check": true,
+      "rationale": "HTTP 415 is explicitly documented as pre-provider upload rejection; checking the captured response status addresses that boundary without treating it as a model timeout."
+    },
+    {
+      "id": "D08",
+      "supports_component_and_check": true,
+      "rationale": "A saved ID with missing screen history fits the save-to-history guide; comparing the existing save response to bounded history is supported and does not presume data loss."
+    }
+  ],
+  "development_failure": {
+    "id": "D06",
+    "assessment": "Incorrect out_of_scope handoff despite CMX-REW-001 ranked first and sufficient inputs. Model applicability error, not a retrieval miss or provider outage."
+  },
+  "freeze_decision": "Keep Phase 4 prompt, search, model, and runbooks unchanged for the first held-out baseline. No tuning after this review."
+}

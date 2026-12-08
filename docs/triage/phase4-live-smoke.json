@@ -1,0 +1,57 @@
+{
+  "recorded_at": "2026-12-08T13:54:54.964042+00:00",
+  "provider": "gemini",
+  "model": "gemini-2.5-flash",
+  "passed": false,
+  "scope": "Two synthetic demo cases, not held-out evaluation",
+  "cases": [
+    {
+      "request": {
+        "title": "Cart scan timeout",
+        "description": "Synthetic screenshot upload returned source=sample, is_sample=true, with a Gemini timeout warning: Gemini took too long to answer."
+      },
+      "retrieved_sections": [
+        "CMX-SCAN-001",
+        "CMX-TXN-002",
+        "CMX-LOC-001"
+      ],
+      "raw_provider_response": null,
+      "response": {
+        "ticket_id": "59728107-9585-43f0-8b85-e35752942509",
+        "disposition": "needs_review",
+        "component": null,
+        "first_check": null,
+        "citations": [],
+        "reason": "The triage model request failed. A human must review this incident.",
+        "reason_code": "provider_error",
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "prompt_version": "triage-grounded-v1"
+      }
+    },
+    {
+      "request": {
+        "title": "Charged twice",
+        "description": "My bank statement has two card charges. I do not have any CreditMaxx simulated purchase IDs."
+      },
+      "retrieved_sections": [
+        "CMX-TXN-002",
+        "CMX-TXN-001",
+        "CMX-REW-001"
+      ],
+      "raw_provider_response": null,
+      "response": {
+        "ticket_id": "295c6f21-6b85-4558-be77-fd16612f6384",
+        "disposition": "needs_review",
+        "component": null,
+        "first_check": null,
+        "citations": [],
+        "reason": "The triage model request failed. A human must review this incident.",
+        "reason_code": "provider_error",
+        "provider": "gemini",
+        "model": "gemini-2.5-flash",
+        "prompt_version": "triage-grounded-v1"
+      }
+    }
+  ]
+}

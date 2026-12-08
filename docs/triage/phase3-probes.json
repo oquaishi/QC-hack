@@ -1,0 +1,58 @@
+{
+  "clean": {
+    "title": "cart scan timeout",
+    "description": "Gemini screenshot upload returned a sample cart",
+    "search_version": "english-weighted-or-v1",
+    "results": [
+      {
+        "section_id": "CMX-SCAN-001",
+        "component": "cart_scan",
+        "excerpt": "The cart_scan component owns upload validation and Gemini parsing. POST /api/cart/parse rejects oversized uploads with 413 and unsupported image bytes with 415 before calling Gemini. Gemini errors, including timeouts, instead return a labeled sample with source=sample, is_sample=true, and a warning. A timeout warning says Gemini took too long to answer. HTTP 200 alone therefore does not establish a successful live scan.",
+        "check_id": "CHECK-SCAN-RESPONSE",
+        "first_check": "Inspect the captured POST /api/cart/parse request use_sample flag and response status, source, is_sample, and warning to distinguish an explicit sample, upload rejection, and Gemini fallback; do not include image contents or API keys.",
+        "symptom": "A screenshot upload is rejected, times out, or returns a sample cart instead of the uploaded items.",
+        "applies_when": "Apply when the report identifies cart upload/parse and includes an HTTP error, response warning, or sample flag. A sample cart explicitly requested with use_sample=true is normal behavior, not evidence of provider failure.",
+        "review_boundary": "If no response evidence is available, request the status and warning. Do not infer a Gemini outage from a 413 or 415. No provider call or configuration change is needed for this first check.",
+        "score": 0.2875784,
+        "url": "/api/triage/runbooks/CMX-SCAN-001"
+      },
+      {
+        "section_id": "CMX-TXN-002",
+        "component": "transactions",
+        "excerpt": "The transactions component owns duplicate saved-record investigations. A retry with the same scoped idempotency key and unchanged purchase inputs returns the existing transaction with duplicate=true and HTTP 200. Different inputs under that key produce HTTP 409. A new key represents a new attempt and can create another record. Non-demo users have their keys scoped by user before storage; two users are not the same retry scope.",
+        "check_id": "CHECK-TXN-KEYS",
+        "first_check": "Compare the captured POST responses and request idempotency_key values for the same demo user and purchase inputs; verify whether repeated submissions returned the same transaction.id with duplicate=true or distinct IDs under different keys.",
+        "symptom": "One intended simulated purchase appears as multiple server transaction IDs.",
+        "applies_when": "Apply when there are two distinct server IDs or captured POST responses and retry keys for one intended purchase. Two visual rows without IDs are insufficient.",
+        "review_boundary": "Never delete records or replay POST requests as the first check. Duplicate rows with no server IDs need more evidence. Real bank double charges are outside this simulated purchase flow.",
+        "score": 0.018643538,
+        "url": "/api/triage/runbooks/CMX-TXN-002"
+      },
+      {
+        "section_id": "CMX-LOC-001",
+        "component": "store_detection",
+        "excerpt": "The store_detection component owns browser location and demo-store matching. The browser layer distinguishes denied permission, insecure context, unavailable location, and server errors; a geo query parameter overrides device coordinates for demos. The backend returns low_accuracy above 200 metres and otherwise selects the nearest configured store within 75 metres plus at most 50 metres of accuracy allowance. Manual selection is preserved by session state, so a selected store need not be the latest automatic match.",
+        "check_id": "CHECK-LOC-STATUS",
+        "first_check": "Inspect the existing detection status, presence of a geo URL override, manual selection state, and captured /api/locations/detect response including accuracy_m from its request; distinguish denied/insecure/low_accuracy/no_match from a matched but manually overridden store without saving coordinates.",
+        "symptom": "The app selects an unexpected store or cannot automatically locate a demo store.",
+        "applies_when": "Apply when automatic store detection is identified with a permission/status message or a location detection response. Manual store selection is separate from automatic matching.",
+        "review_boundary": "Request a detection status when the report says only that the store is wrong. Do not assume every real store exists in the demo catalog or change location permissions automatically.",
+        "score": 0.01497065,
+        "url": "/api/triage/runbooks/CMX-LOC-001"
+      }
+    ]
+  },
+  "unrelated": {
+    "title": "volcanoes zeppelins",
+    "description": "astrophysics",
+    "search_version": "english-weighted-or-v1",
+    "results": []
+  },
+  "paraphrase": {
+    "title": "photograph interpreter",
+    "description": "froze",
+    "search_version": "english-weighted-or-v1",
+    "results": []
+  },
+  "phase2_ticket_preserved": true
+}

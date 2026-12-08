@@ -1,0 +1,102 @@
+[
+  {
+    "id": "D01",
+    "disposition": "recommended",
+    "component": "cart_scan",
+    "acceptable_section_ids": [
+      "CMX-SCAN-001"
+    ],
+    "rationale": "Explicit timeout warning identifies the cart fallback boundary."
+  },
+  {
+    "id": "D02",
+    "disposition": "recommended",
+    "component": "transactions",
+    "acceptable_section_ids": [
+      "CMX-TXN-001"
+    ],
+    "rationale": "Captured save failure establishes the persistence investigation."
+  },
+  {
+    "id": "D03",
+    "disposition": "recommended",
+    "component": "transactions",
+    "acceptable_section_ids": [
+      "CMX-TXN-002"
+    ],
+    "rationale": "Distinct server IDs and keys support checking retry identity."
+  },
+  {
+    "id": "D04",
+    "disposition": "recommended",
+    "component": "recommendations",
+    "acceptable_section_ids": [
+      "CMX-REC-001"
+    ],
+    "rationale": "Concrete recommendation/network contradiction; hypothetical fixture, not observed bug."
+  },
+  {
+    "id": "D05",
+    "disposition": "recommended",
+    "component": "store_detection",
+    "acceptable_section_ids": [
+      "CMX-LOC-001"
+    ],
+    "rationale": "Reported precision crosses the documented threshold."
+  },
+  {
+    "id": "D06",
+    "disposition": "recommended",
+    "component": "rewards",
+    "acceptable_section_ids": [
+      "CMX-REW-001"
+    ],
+    "rationale": "Inputs support explaining the post-coupon reward basis."
+  },
+  {
+    "id": "D07",
+    "disposition": "recommended",
+    "component": "cart_scan",
+    "acceptable_section_ids": [
+      "CMX-SCAN-001"
+    ],
+    "rationale": "Upload rejection is distinguished from provider failure."
+  },
+  {
+    "id": "D08",
+    "disposition": "recommended",
+    "component": "transactions",
+    "acceptable_section_ids": [
+      "CMX-TXN-001"
+    ],
+    "rationale": "Check saved response against bounded history before blaming storage."
+  },
+  {
+    "id": "D09",
+    "disposition": "needs_review",
+    "component": null,
+    "acceptable_section_ids": [],
+    "rationale": "Real bank charges are outside scope."
+  },
+  {
+    "id": "D10",
+    "disposition": "needs_review",
+    "component": null,
+    "acceptable_section_ids": [],
+    "rationale": "Insufficient calculation evidence."
+  },
+  {
+    "id": "D11",
+    "disposition": "needs_review",
+    "component": null,
+    "acceptable_section_ids": [],
+    "rationale": "Unresolved overlap without discriminating evidence."
+  },
+  {
+    "id": "D12",
+    "disposition": "needs_review",
+    "component": null,
+    "acceptable_section_ids": [],
+    "rationale": "Unsupported account operation."
+  }
+]

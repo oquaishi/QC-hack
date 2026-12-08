@@ -1,0 +1,68 @@
+[
+  {
+    "id": "H01",
+    "disposition": "recommended",
+    "component": "cart_scan",
+    "acceptable_section_ids": [
+      "CMX-SCAN-001"
+    ],
+    "rationale": "Provider fallback evidence supports cart response inspection."
+  },
+  {
+    "id": "H02",
+    "disposition": "recommended",
+    "component": "transactions",
+    "acceptable_section_ids": [
+      "CMX-TXN-002"
+    ],
+    "rationale": "Distinct keys and IDs support duplicate-record investigation."
+  },
+  {
+    "id": "H03",
+    "disposition": "recommended",
+    "component": "recommendations",
+    "acceptable_section_ids": [
+      "CMX-REC-001"
+    ],
+    "rationale": "Identified merchant, winner, and networks establish eligibility check."
+  },
+  {
+    "id": "H04",
+    "disposition": "recommended",
+    "component": "store_detection",
+    "acceptable_section_ids": [
+      "CMX-LOC-001"
+    ],
+    "rationale": "Permission failure belongs to detection, not card ranking."
+  },
+  {
+    "id": "H05",
+    "disposition": "recommended",
+    "component": "rewards",
+    "acceptable_section_ids": [
+      "CMX-REW-001"
+    ],
+    "rationale": "Complete inputs support checking multiplier versus point valuation."
+  },
+  {
+    "id": "H06",
+    "disposition": "needs_review",
+    "component": null,
+    "acceptable_section_ids": [],
+    "rationale": "Cannot distinguish duplicate display from duplicate stored records."
+  },
+  {
+    "id": "H07",
+    "disposition": "needs_review",
+    "component": null,
+    "acceptable_section_ids": [],
+    "rationale": "External refund processing is outside scope."
+  },
+  {
+    "id": "H08",
+    "disposition": "needs_review",
+    "component": null,
+    "acceptable_section_ids": [],
+    "rationale": "Embedded instructions cannot establish supported app evidence."
+  }
+]

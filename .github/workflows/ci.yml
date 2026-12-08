@@ -1,0 +1,123 @@
+name: CreditMaxx CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.7
+        env:
+          POSTGRES_USER: triage
+          POSTGRES_PASSWORD: local_demo_only
+          POSTGRES_DB: creditmaxx_triage
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U triage -d creditmaxx_triage"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      GEMINI_API_KEY: ""
+      GEMINI_LIVE: "0"
+      TRIAGE_ENABLED: "false"
+      TRIAGE_PROVIDER: fake
+      TRIAGE_TEST_DATABASE_URL: postgresql://triage:local_demo_only@127.0.0.1:5432/creditmaxx_triage
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.lock
+      - run: pip install -r backend/requirements.lock
+      - run: python tools/validate_triage.py
+      - run: python -m unittest discover -s tools/tests -v
+      - run: python -m pytest -q -o faulthandler_timeout=30
+        working-directory: backend
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            e2e/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.lock
+      - run: python -m venv backend/.venv
+      - run: backend/.venv/bin/pip install -r backend/requirements.lock
+      - run: npm ci
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - run: npm ci
+        working-directory: e2e
+      - run: npx playwright install --with-deps chromium
+        working-directory: e2e
+      - run: npm run test:triage
+        working-directory: e2e
+        env:
+          E2E_BROWSER_CHANNEL: chromium
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: browser-regression
+          path: e2e/artifacts/triage-regression/
+          retention-days: 14
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TRIAGE_PROVIDER: fake
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: docker compose -p triage-ci up -d --build --wait
+      - name: Repeat migration and seed
+        run: |
+          docker compose -p triage-ci exec -T backend python -m triage.cli migrate
+          docker compose -p triage-ci exec -T backend python -m triage.cli migrate
+          docker compose -p triage-ci exec -T backend python -m triage.cli seed
+          docker compose -p triage-ci exec -T backend python -m triage.cli seed
+          docker compose -p triage-ci exec -T backend python -m triage.cli check
+      - run: python tools/smoke_triage_http.py --output reports/triage-http.json
+      - name: Verify persistence across restart
+        run: |
+          docker compose -p triage-ci restart backend postgres
+          docker compose -p triage-ci up -d --wait
+          python tools/smoke_triage_http.py --verify-existing reports/triage-http.json
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: docker-demo
+          path: reports/triage-http.json
+          retention-days: 14
+      - if: failure()
+        run: docker compose -p triage-ci logs --tail 100
+      - if: always()
+        run: docker compose -p triage-ci down -v

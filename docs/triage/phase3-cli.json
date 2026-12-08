@@ -1,0 +1,17 @@
+{
+  "search_version": "english-weighted-or-v1",
+  "results": [
+    {
+      "section_id": "CMX-SCAN-001",
+      "component": "cart_scan",
+      "excerpt": "The cart_scan component owns upload validation and Gemini parsing. POST /api/cart/parse rejects oversized uploads with 413 and unsupported image bytes with 415 before calling Gemini. Gemini errors, including timeouts, instead return a labeled sample with source=sample, is_sample=true, and a warning. A timeout warning says Gemini took too long to answer. HTTP 200 alone therefore does not establish a successful live scan.",
+      "check_id": "CHECK-SCAN-RESPONSE",
+      "first_check": "Inspect the captured POST /api/cart/parse request use_sample flag and response status, source, is_sample, and warning to distinguish an explicit sample, upload rejection, and Gemini fallback; do not include image contents or API keys.",
+      "symptom": "A screenshot upload is rejected, times out, or returns a sample cart instead of the uploaded items.",
+      "applies_when": "Apply when the report identifies cart upload/parse and includes an HTTP error, response warning, or sample flag. A sample cart explicitly requested with use_sample=true is normal behavior, not evidence of provider failure.",
+      "review_boundary": "If no response evidence is available, request the status and warning. Do not infer a Gemini outage from a 413 or 415. No provider call or configuration change is needed for this first check.",
+      "score": 0.333112,
+      "url": "/api/triage/runbooks/CMX-SCAN-001"
+    }
+  ]
+}

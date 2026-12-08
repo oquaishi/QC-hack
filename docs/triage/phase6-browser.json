@@ -1,0 +1,18 @@
+{
+  "started_at": "2026-12-08T14:34:21.743Z",
+  "provider": "none",
+  "checks": [
+    "Trader Joe recommendation shows Amex Gold and $3.06",
+    "Hold-to-pay saved exactly one simulated $42.50 purchase earning $3.06",
+    "Sample Nike stack and saved rewards agree with API totals"
+  ],
+  "passed": true,
+  "health": {
+    "status": "ok",
+    "db_mode": "sqlite",
+    "gemini_configured": false,
+    "version": "0.1.0"
+  },
+  "browser": "153.0.8010.12",
+  "finished_at": "2026-12-08T14:34:38.643Z"
+}

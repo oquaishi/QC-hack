@@ -1,0 +1,43 @@
+{
+  "scope": "Scripted validator limitation probe, no live provider call and no ticket persisted",
+  "request": {
+    "title": "Charged twice",
+    "description": "My bank statement has two card charges. I do not have any CreditMaxx simulated purchase IDs."
+  },
+  "retrieved_sections_from_live_smoke": [
+    "CMX-TXN-002",
+    "CMX-TXN-001",
+    "CMX-REW-001"
+  ],
+  "proposal": {
+    "assessment": "supported",
+    "component": "transactions",
+    "section_ids": [
+      "CMX-TXN-002"
+    ],
+    "check_id": "CHECK-TXN-KEYS",
+    "incident_quote": "My bank statement has two card charges. I do not have any CreditMaxx simulated purchase IDs."
+  },
+  "result": {
+    "ticket_id": "c966825e-affd-4193-8a1c-44ecd04cc90e",
+    "disposition": "recommended",
+    "component": "transactions",
+    "first_check": "Compare the captured POST responses and request idempotency_key values for the same demo user and purchase inputs; verify whether repeated submissions returned the same transaction.id with duplicate=true or distinct IDs under different keys.",
+    "citations": [
+      {
+        "section_id": "CMX-TXN-002",
+        "excerpt": "The transactions component owns duplicate saved-record investigations. A retry with the same scoped idempotency key and unchanged purchase inputs returns the existing transaction with duplicate=true and HTTP 200. Different inputs under that key produce HTTP 409. A new key represents a new attempt and can create another record. Non-demo users have their keys scoped by user before storage; two users are not the same retry scope.",
+        "url": "/api/triage/runbooks/CMX-TXN-002"
+      }
+    ],
+    "reason": "The selected runbook provides this component and read-only diagnostic check.",
+    "reason_code": "supported",
+    "provider": "fake",
+    "model": "scripted-wrong-guide-probe",
+    "prompt_version": "triage-grounded-v1"
+  },
+  "manual_review": {
+    "citation_supports_incident": false,
+    "reason": "A bank statement does not establish duplicate CreditMaxx simulated purchase records. Valid guide IDs and a verbatim quote pass provenance checks but do not prove applicability."
+  }
+}
