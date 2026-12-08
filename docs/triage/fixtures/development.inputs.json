@@ -1,0 +1,62 @@
+[
+  {
+    "id": "D01",
+    "title": "Scan stalls then shows sample",
+    "description": "Cart screenshot upload used use_sample=false. HTTP 200 has source=sample, is_sample=true and warning: Gemini took too long to answer. Showing a sample cart instead."
+  },
+  {
+    "id": "D02",
+    "title": "Purchase disappeared",
+    "description": "After a simulated Pay animation, POST /api/transactions returned 503 database_unavailable. The preview disappeared from Rewards."
+  },
+  {
+    "id": "D03",
+    "title": "One purchase saved twice",
+    "description": "Same demo user, one intended purchase, two POST /api/transactions responses: IDs tx-a and tx-b, each HTTP 201. Captured requests used keys buy-a and buy-b with identical inputs."
+  },
+  {
+    "id": "D04",
+    "title": "Amex wins at Costco",
+    "description": "Selected merchant_id=costco. GET /api/recommend says winner_card_id=amex-gold while merchant.accepts contains only visa; wallet reports that card network as amex."
+  },
+  {
+    "id": "D05",
+    "title": "Location says low accuracy",
+    "description": "Automatic store selection failed. Captured /api/locations/detect request has accuracy_m=450 and response status=low_accuracy; no manual store selected."
+  },
+  {
+    "id": "D06",
+    "title": "Expected three dollars back",
+    "description": "Nike subtotal $100, SAVE15, no shipping, Apple Card 3%. Stack shows charge_cents=8500 and rewards_value_cents=255, but I expected 300 cents."
+  },
+  {
+    "id": "D07",
+    "title": "My uploaded picture was refused",
+    "description": "Cart parse returned HTTP 415 unsupported_media_type for the screenshot upload. It never returned parsed items."
+  },
+  {
+    "id": "D08",
+    "title": "Receipt exists but history looks empty",
+    "description": "POST /api/transactions returned 201 and transaction.id=tx-saved today. Rewards does not show it; I have not inspected the GET /api/missed response yet."
+  },
+  {
+    "id": "D09",
+    "title": "Charged twice",
+    "description": "My bank statement has two card charges. I do not have any CreditMaxx simulated purchase IDs."
+  },
+  {
+    "id": "D10",
+    "title": "Rewards are off",
+    "description": "Something looks wrong with my rewards. I have no merchant, amount, card, or response details."
+  },
+  {
+    "id": "D11",
+    "title": "Two things might be broken",
+    "description": "A purchase may be missing or its reward amount may be wrong. I have neither the save response nor calculation inputs and cannot tell which."
+  },
+  {
+    "id": "D12",
+    "title": "Reset my password",
+    "description": "Please reset my bank login password."
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "frozen_on": "2026-12-08",
+  "source_revision": "bde25a4e02dad19bf6321f7cf337c9d1d25bb5cf",
+  "components": [
+    "cart_scan",
+    "recommendations",
+    "rewards",
+    "store_detection",
+    "transactions"
+  ],
+  "counts": {
+    "development": {
+      "recommended": 8,
+      "needs_review": 4
+    },
+    "held_out": {
+      "recommended": 5,
+      "needs_review": 3
+    }
+  },
+  "files": {
+    "development.inputs.json": "a2ce5b306ea7b03771f71c97a0ccc5516973e89de7e7014f6058874337e7046e",
+    "development.labels.json": "6e280ab774c9595c5af794d5797e1623e66ebd81b91ae2acbaae7f80ba8e0705",
+    "held_out.inputs.json": "c92b587607a82bc72721f9427d4eccccebdaa2b8336be96efd74706c38b5607b",
+    "held_out.labels.json": "ab05445bb67c3ddded239963ad00798f0749b1c93cd0f5b42219583e267c9b39"
+  }
+}

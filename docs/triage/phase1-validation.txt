@@ -1,0 +1,41 @@
+Phase 1 verification, 2026-12-08 (America/New_York)
+Working directory: QC-hack repository root
+
+Command: .\backend\.venv\Scripts\python.exe tools/validate_triage.py
+{
+  "documents": 6,
+  "sections": 6,
+  "checks": 6,
+  "tickets": 20,
+  "splits": {
+    "development": {
+      "recommended": 8,
+      "needs_review": 4
+    },
+    "held_out": {
+      "recommended": 5,
+      "needs_review": 3
+    }
+  },
+  "frozen_hashes": "verified"
+}
+
+Command: .\backend\.venv\Scripts\python.exe -m unittest discover -s tools/tests -v
+test_cross_split_overlap ... ok
+test_duplicate_section ... ok
+test_fabricated_section ... ok
+test_frozen_input_change ... ok
+test_label_leakage_into_runtime_input ... ok
+test_line_endings_do_not_break_freeze ... ok
+test_valid_fixture ... ok
+test_wrong_component ... ok
+test_wrong_split_count ... ok
+Ran 9 tests in 1.399s
+OK
+(Test class prefixes omitted from this saved transcript.)
+
+Command: git diff --check
+No output. After staging, git diff --cached --check flagged a trailing blank
+line in the phase note; it was removed and the staged check passed.
+
+No live model, retrieval evaluation, or PostgreSQL check was performed in Phase 1.

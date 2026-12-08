@@ -1,0 +1,80 @@
+# CreditMaxx triage: Phase 1
+
+This is an internal support extension in preparation. No triage API or model
+recommendations exist yet. The existing CreditMaxx runtime is unchanged.
+All incidents below are synthetic; none establishes an observed production bug.
+
+## Runbooks
+
+| Section | Component | Guide |
+|---|---|---|
+| CMX-TXN-001 | transactions | [Missing purchase](runbooks/missing-purchase.md) |
+| CMX-TXN-002 | transactions | [Duplicate records](runbooks/duplicate-purchase.md) |
+| CMX-REC-001 | recommendations | [Unsupported card](runbooks/unsupported-card.md) |
+| CMX-SCAN-001 | cart_scan | [Cart scan](runbooks/cart-scan.md) |
+| CMX-LOC-001 | store_detection | [Store detection](runbooks/store-detection.md) |
+| CMX-REW-001 | rewards | [Reward calculation](runbooks/reward-estimate.md) |
+
+Each Markdown document contains one JSON metadata block and one section with
+applicability conditions, an exact evidence passage, a canonical read-only check,
+and a boundary for human review. A component means a code responsibility, not an
+invented department. Metadata references source paths and anchors at revision
+`bde25a4e02dad19bf6321f7cf337c9d1d25bb5cf`.
+
+## Validate from the repository root
+
+```powershell
+.\backend\.venv\Scripts\python.exe tools/validate_triage.py
+.\backend\.venv\Scripts\python.exe -m unittest discover -s tools/tests -v
+```
+
+Both commands use the standard library; on other platforms use `python` from
+your Python environment. Neither command starts the application, calls a model,
+or touches the demo database. Tests mutate temporary copies only.
+
+## Frozen evaluation split
+
+| Split | Recommended | Needs review | Total |
+|---|---:|---:|---:|
+| Development | 8 | 4 | 12 |
+| Held-out | 5 | 3 | 8 |
+
+`fixtures/*.inputs.json` contains only incident ID, title, and description.
+`fixtures/*.labels.json` contains expected answers and adjudication rationales.
+The later evaluation runner may join them for scoring, but retrieval and the
+provider must receive only title/description. Fixture IDs are bookkeeping, not
+model features. Do not use held-out cases for prompt or retrieval tuning.
+
+`fixtures/manifest.json` freezes all four files using SHA-256 of canonical JSON
+(sorted keys, compact separators, ASCII escaping, UTF-8). Whitespace and Git
+line-ending conversions do not change the digest; content/order changes do.
+The validator never rewrites this manifest. A deliberate dataset revision must
+be a new version/experiment retaining the old baseline and recording its reason.
+Hashes detect accidental drift; they do not prevent someone editing both data
+and manifest, so Git review remains part of the freeze procedure.
+
+The validator checks normalized exact duplicate incident descriptions, including
+across splits. It does not prove semantic independence. The authored cases were
+reviewed for overlapping wording and deliberately vary symptoms within the same
+six-topic domain. Repeated topics are expected. The small synthetic sample is
+not a claim of real-world reliability.
+
+## Demo pair (development cases only)
+
+Use D01 from `fixtures/development.inputs.json`: an uploaded cart returns a
+sample with the explicit timeout warning. Expected evidence: `CMX-SCAN-001`,
+component `cart_scan`, check `CHECK-SCAN-RESPONSE`.
+
+Use D09 from that same input file: a real bank double-charge complaint with no
+simulated transaction evidence. Expected: `needs_review`, no component/check.
+
+These are provisional defaults from the plan; Omar may choose another
+development case. The API commands will be added when the endpoint exists.
+
+## What comes next
+
+Phase 2 adds opt-in routes and transactional persistence in PostgreSQL. It must
+preserve current SQLite demo behavior. Phase 3 adds search; Phase 4 adds validated
+model output. No retrieval accuracy or live-model score has been measured yet.
+
+See [the full plan](../../MVP_PLAN.md) and [Phase 1 evidence](phases/01.md).
