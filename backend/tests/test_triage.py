@@ -98,7 +98,7 @@ def test_real_postgres_seed_repeatability_and_lookup(store):
         for table in ("triage_documents", "triage_sections"):
             assert connection.execute(sql.SQL("SELECT count(*) AS n FROM {}").format(
                 sql.Identifier(table))).fetchone()["n"] == 6
-        assert connection.execute("SELECT count(*) AS n FROM triage_migrations").fetchone()["n"] == 1
+        assert connection.execute("SELECT count(*) AS n FROM triage_migrations").fetchone()["n"] == 2
     actual = store.runbook("CMX-SCAN-001")
     expected = next(b for b in load_runbooks() if b["section_id"] == "CMX-SCAN-001")
     assert actual.excerpt == expected["excerpt"]
@@ -142,3 +142,80 @@ def test_real_postgres_result_failure_rolls_back_ticket(api, store, monkeypatch)
     with store.connect() as connection:
         assert connection.execute("SELECT count(*) AS n FROM triage_tickets").fetchone()["n"] == 0
         assert connection.execute("SELECT count(*) AS n FROM triage_results").fetchone()["n"] == 0
+
+# ---------------------------------------------------------------- Phase 3 evidence retrieval
+
+def test_real_search_supported_query_and_exact_passages(api, store):
+    api.app.dependency_overrides[routes.get_store] = lambda: store
+    response = api.post('/api/triage/search', json={
+        'title': 'Cart scan timeout',
+        'description': 'Screenshot upload returned a sample cart with a Gemini timeout warning.'})
+    assert response.status_code == 200
+    body = response.json()
+    assert body['search_version'] == 'english-weighted-or-v1'
+    assert 1 <= len(body['results']) <= 3
+    assert 'CMX-SCAN-001' in [r['section_id'] for r in body['results']]
+    for result in body['results']:
+        canonical = api.get(result['url']).json()
+        assert result['excerpt'] == canonical['excerpt']
+        assert result['component'] == canonical['component']
+        assert result['first_check'] == canonical['first_check']
+    with store.connect() as connection:
+        assert connection.execute('SELECT count(*) AS n FROM triage_tickets').fetchone()['n'] == 0
+
+
+@pytest.mark.parametrize('query', ['', '   ', '! ? ---', 'the and or', 'volcanoes zeppelins astrophysics'])
+def test_real_search_empty_or_unrelated_returns_no_evidence(store, query):
+    assert store.search(query) == []
+
+
+def test_real_search_ties_and_limit_are_stable(store):
+    books = load_runbooks()
+    for book in books:
+        book.update(title='quartzsignal', symptom='quartzsignal', applies_when='quartzsignal',
+                    excerpt='quartzsignal', first_check='quartzsignal')
+    store.seed(books)
+    expected = sorted(b['section_id'] for b in books)[:3]
+    for _ in range(2):
+        matches = store.search('quartzsignal')
+        assert [m.section_id for m in matches] == expected
+        assert len({m.score for m in matches}) == 1
+
+
+def test_real_search_seed_updates_generated_index(store):
+    assert store.search('quartzsignal') == []
+    books = load_runbooks()
+    books[0]['title'] = 'quartzsignal'
+    store.seed(books)
+    assert [r.section_id for r in store.search('quartzsignal')] == [books[0]['section_id']]
+
+
+def test_real_search_sql_text_is_data(store):
+    store.search("'; DROP TABLE triage_sections; --")
+    assert store.readiness()
+    assert store.runbook('CMX-SCAN-001') is not None
+
+
+def test_real_upgrade_preserves_ticket_and_runbooks(store):
+    saved = store.create(TriageRequest(title='Upgrade test', description='Synthetic'))
+    # Restore this isolated schema to the exact pre-search shape, retaining records.
+    with store.connect() as connection:
+        connection.execute('ALTER TABLE triage_sections DROP COLUMN search_vector')
+        connection.execute('ALTER TABLE triage_sections DROP COLUMN heading')
+        connection.execute('DELETE FROM triage_migrations WHERE version=2')
+    assert not store.readiness()
+    store.migrate()
+    store.migrate()
+    assert store.result(saved.ticket_id) == saved
+    assert store.runbook('CMX-SCAN-001') is not None
+    assert 'CMX-SCAN-001' in [r.section_id for r in store.search('cart scan timeout')]
+
+
+def test_search_database_error_is_sanitized(api):
+    class Broken:
+        def search(self, query):
+            raise psycopg.OperationalError('secret connection')
+    api.app.dependency_overrides[routes.get_store] = lambda: Broken()
+    response = api.post('/api/triage/search', json={'title': 'scan', 'description': 'timeout'})
+    assert response.status_code == 503
+    assert 'secret' not in response.text

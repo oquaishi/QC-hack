@@ -478,3 +478,13 @@ class TriageHealth(BaseModel):
     status: Literal['ok', 'unavailable']
     database_ready: bool
     provider: Literal['none']
+
+
+class TriageEvidence(TriageRunbook):
+    score: float = Field(ge=0, description="Lexical ranking score, not confidence.")
+    url: str
+
+
+class TriageSearchResponse(BaseModel):
+    search_version: str
+    results: list[TriageEvidence]

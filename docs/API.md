@@ -473,3 +473,25 @@ without a ticket ID. Ticket and result writes are one transaction, so a failed
 result INSERT rolls back the ticket. Provider is stored as `none` and prompt
 version as `phase2-no-model`. An unavailable triage database does not affect the
 original app health or routes when its own database remains available.
+
+### POST /api/triage/search (Phase 3)
+
+Accepts the same validated `TriageRequest` (`title`, `description`) as incident
+submission. Returns 200 with `search_version: "english-weighted-or-v1"` and a
+`results` array of zero to three `TriageEvidence` objects. Each object includes
+all `TriageRunbook` fields plus `score` (lexical rank, not confidence) and `url`
+(relative canonical section lookup, such as `/api/triage/runbooks/CMX-SCAN-001`).
+No-match input produces an empty array, not an invented recommendation.
+
+Search runs PostgreSQL English full-text matching, using OR between quoted
+incident words. Headings are weighted A, symptoms B, and excerpt/applicability/
+first-check text C. PostgreSQL removes English stop words and stems words.
+Ranking uses `ts_rank(..., 32)` descending, then section ID ascending for ties.
+Review-boundary text is not indexed. No synonym expansion, model, or embeddings
+are used. Query parameters are bound to SQL, never interpolated into SQL text.
+
+An entry in `results` is a candidate guide, not an endorsed diagnosis. These
+matches can be irrelevant or conflict with the report's actual evidence. The
+later generation phase must assess applicability and validate selected checks.
+Search does not create tickets. Invalid input is 422; database failures use the
+same sanitized 503 `triage_unavailable` envelope as the other triage endpoints.

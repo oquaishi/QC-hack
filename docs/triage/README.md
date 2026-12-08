@@ -1,7 +1,8 @@
-# CreditMaxx triage: Phases 1–2
+# CreditMaxx triage: Phases 1–3
 
-This is an opt-in internal support extension. The Phase 2 API persists tickets
-and returns human review; model recommendations do not exist yet. Existing
+This is an opt-in internal support extension. The API persists tickets and
+returns human review; search now exposes candidate evidence through a separate
+endpoint and CLI. Model recommendations do not exist yet. Existing
 CreditMaxx behavior is preserved when the feature is disabled. See
 [setup and demo commands](setup.md).
 All incidents below are synthetic; none establishes an observed production bug.
@@ -76,9 +77,12 @@ expected supported/handoff distinction will be implemented in later phases.
 
 ## What comes next
 
-Phase 2 adds opt-in routes and transactional persistence in PostgreSQL while
-preserving SQLite demo behavior. Phase 3 adds search; Phase 4 adds validated
-model output. No retrieval accuracy or live-model score has been measured yet.
+Phase 2 added transactional persistence while preserving SQLite demo behavior.
+Phase 3 added lexical search: acceptable evidence was in the top three for 8/8
+supported development cases. This is a synthetic development retrieval result,
+not held-out evaluation or model accuracy. False-positive matches and a paraphrase
+miss are recorded in [Phase 3](phases/03.md). Phase 4 adds validated model output.
 
 See [the full plan](../../MVP_PLAN.md) and [Phase 1 evidence](phases/01.md).
 See also [Phase 2 evidence](phases/02.md).
+See [Phase 3 evidence](phases/03.md) for retrieval results and limitations.

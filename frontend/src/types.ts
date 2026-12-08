@@ -387,3 +387,13 @@ export interface TriageHealth {
   database_ready: boolean
   provider: 'none'
 }
+
+export interface TriageEvidence extends TriageRunbook {
+  score: number // Lexical ranking score, not probability or confidence.
+  url: string
+}
+
+export interface TriageSearchResponse {
+  search_version: string
+  results: TriageEvidence[]
+}

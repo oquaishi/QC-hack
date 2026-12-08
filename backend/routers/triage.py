@@ -8,8 +8,8 @@ import psycopg
 
 from config import settings
 from errors import ApiError
-from schemas import TriageHealth, TriageRequest, TriageResponse, TriageRunbook
-from triage.store import Store
+from schemas import TriageHealth, TriageRequest, TriageResponse, TriageRunbook, TriageSearchResponse
+from triage.store import Store, SEARCH_VERSION
 
 router = APIRouter(prefix="/api/triage", tags=["triage"])
 log = logging.getLogger("uvicorn.error")
@@ -57,6 +57,15 @@ def triage(incident: TriageRequest, store: Store = Depends(get_store)) -> Triage
         return store.create(incident)
     except psycopg.Error:
         raise unavailable() from None
+
+
+@router.post("/search", response_model=TriageSearchResponse)
+def search(incident: TriageRequest, store: Store = Depends(get_store)) -> TriageSearchResponse:
+    try:
+        results = store.search(f"{incident.title} {incident.description}")
+    except psycopg.Error:
+        raise unavailable() from None
+    return TriageSearchResponse(search_version=SEARCH_VERSION, results=results)
 
 
 @router.get("/tickets/{ticket_id}", response_model=TriageResponse)

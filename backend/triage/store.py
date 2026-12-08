@@ -1,13 +1,17 @@
 """Short PostgreSQL transactions; no SQLite fallback and no implicit migrations."""
 
 from pathlib import Path
+import re
 from uuid import UUID, uuid4
 
 import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from schemas import TriageRequest, TriageResponse, TriageRunbook
+from schemas import TriageEvidence, TriageRequest, TriageResponse, TriageRunbook
+
+SCHEMA_VERSION = 2
+SEARCH_VERSION = "english-weighted-or-v1"
 
 
 class Store:
@@ -30,9 +34,10 @@ class Store:
             connection.execute("SELECT pg_advisory_xact_lock(82491640)")
             connection.execute("""CREATE TABLE IF NOT EXISTS triage_migrations (
                 version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())""")
-            if not connection.execute("SELECT 1 FROM triage_migrations WHERE version = 1").fetchone():
-                connection.execute(Path(__file__).with_name("001_initial.sql").read_text())
-                connection.execute("INSERT INTO triage_migrations(version) VALUES (1)")
+            for version, filename in [(1, "001_initial.sql"), (2, "002_search.sql")]:
+                if not connection.execute("SELECT 1 FROM triage_migrations WHERE version=%s", (version,)).fetchone():
+                    connection.execute(Path(__file__).with_name(filename).read_text())
+                    connection.execute("INSERT INTO triage_migrations(version) VALUES (%s)", (version,))
 
     def seed(self, books: list[dict]):
         with self.connect() as connection:
@@ -41,22 +46,24 @@ class Store:
                     ON CONFLICT(document_id) DO UPDATE
                     SET title=excluded.title, source_revision=excluded.source_revision""",
                     (book["document_id"], book["title"], book["source_revision"]))
-                connection.execute("""INSERT INTO triage_sections VALUES
-                    (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                connection.execute("""INSERT INTO triage_sections
+                    (section_id,document_id,component,symptom,applies_when,excerpt,check_id,
+                     first_check,review_boundary,sources,heading) VALUES
+                    (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                     ON CONFLICT(section_id) DO UPDATE SET
                     document_id=excluded.document_id, component=excluded.component,
                     symptom=excluded.symptom, applies_when=excluded.applies_when,
                     excerpt=excluded.excerpt, check_id=excluded.check_id,
                     first_check=excluded.first_check, review_boundary=excluded.review_boundary,
-                    sources=excluded.sources""", (
+                    sources=excluded.sources, heading=excluded.heading""", (
                         book["section_id"], book["document_id"], book["component"],
                         book["symptom"], book["applies_when"], book["excerpt"],
                         book["check_id"], book["first_check"], book["review_boundary"],
-                        Jsonb(book["sources"])))
+                        Jsonb(book["sources"]), book["title"]))
 
     def readiness(self) -> bool:
         with self.connect() as connection:
-            version = connection.execute("SELECT version FROM triage_migrations WHERE version=1").fetchone()
+            version = connection.execute("SELECT version FROM triage_migrations WHERE version=%s", (SCHEMA_VERSION,)).fetchone()
             count = connection.execute("SELECT count(*) AS n FROM triage_sections").fetchone()["n"]
             # Check the persistence tables as well, even before the first ticket exists.
             connection.execute("SELECT ticket_id FROM triage_tickets LIMIT 0")
@@ -69,6 +76,26 @@ class Store:
                 first_check, symptom, applies_when, review_boundary
                 FROM triage_sections WHERE section_id=%s""", (section_id,)).fetchone()
         return TriageRunbook(**row) if row else None
+
+    def search(self, query: str) -> list[TriageEvidence]:
+        if len(query) > 8201:
+            raise ValueError("Search input exceeds 8201 characters")
+        # Quote individual words so user text never becomes search operators.
+        # OR avoids requiring every word of a long incident to occur in a guide.
+        words = list(dict.fromkeys(re.findall(r"\w+", query.casefold())))
+        if not words:
+            return []
+        expression = " OR ".join(f'"{word}"' for word in words)
+        with self.connect() as connection:
+            rows = connection.execute("""WITH q AS (
+                SELECT websearch_to_tsquery('english', %s) AS query
+            ) SELECT section_id, component, excerpt, check_id, first_check,
+                symptom, applies_when, review_boundary,
+                ts_rank(search_vector, q.query, 32) AS score
+            FROM triage_sections CROSS JOIN q
+            WHERE search_vector @@ q.query
+            ORDER BY score DESC, section_id ASC LIMIT 3""", (expression,)).fetchall()
+        return [TriageEvidence(**row, url=f"/api/triage/runbooks/{row['section_id']}") for row in rows]
 
     def create(self, incident: TriageRequest) -> TriageResponse:
         result = TriageResponse(

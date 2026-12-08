@@ -97,3 +97,55 @@ URL above and `TRIAGE_ENABLED=true` before starting Uvicorn, then run
 `python -m triage.cli migrate` and `python -m triage.cli seed` from `backend`.
 Configuration is read at startup. The feature can be disabled by removing its
 enable flag and restarting; this leaves its stored tickets intact.
+
+## Inspect runbook evidence (Phase 3)
+
+After updating the code, rebuild and apply the additive search migration:
+
+```powershell
+docker compose up -d --build --wait
+docker compose exec -T backend python -m triage.cli migrate
+docker compose exec -T backend python -m triage.cli search --query 'cart scan timeout'
+```
+
+Migration 2 backfills headings for already-seeded guides and adds an automatically
+maintained PostgreSQL search vector and GIN index. It preserves existing tickets
+and does not require reseeding. Fresh installations run migrations 1 and 2 before
+seeding. Repeating migrate or seed remains safe.
+
+Or open http://127.0.0.1:8001/docs and use **POST /api/triage/search**:
+
+```json
+{
+  "title": "Cart scan timeout",
+  "description": "Gemini screenshot upload returned a sample cart"
+}
+```
+
+The result includes up to three exact passages, components, canonical checks,
+lookup URLs, and lexical scores. Open a result's relative URL on the same server.
+Search is read-only: it does not save a ticket or invoke Gemini. A score measures
+word-match rank, not confidence or correctness. POST `/api/triage` continues to
+save a review result until Phase 4 connects retrieval to model validation.
+
+To search a ticket file from the backend directory:
+
+```powershell
+python -m triage.cli search --input-file incident.json
+```
+
+That file must contain only `title` and `description`, matching the API schema.
+Use exactly one of `--query` and `--input-file`. Empty, punctuation-only, or
+stop-word-only free-text CLI queries return no results. Oversized input fails.
+
+Development-only diagnostic, from the repository root with the local virtual
+environment and database available:
+
+```powershell
+$env:TRIAGE_DATABASE_URL = 'postgresql://triage:local_demo_only@127.0.0.1:55432/creditmaxx_triage'
+.\backend\.venv\Scripts\python.exe tools/retrieve_development.py --output docs/triage/my-search-experiment.json
+```
+
+The command reads only the development inputs, performs search, then joins
+expected labels for reporting. It never reads held-out files and refuses to
+overwrite an existing output. Keep new runs under new experiment filenames.
