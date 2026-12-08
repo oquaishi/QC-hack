@@ -222,3 +222,44 @@ real but irrelevant guide and quote an unrelated sentence from the incident.
 Applicability/conflict judgments still depend on the model and require manual
 citation review and the held-out evaluation in Phase 5. Prompt-injection tests
 verify construction and validation boundaries, not universal attack resistance.
+
+## Evaluate synthetic incidents (Phase 5)
+
+From the repository root, with PostgreSQL migrated/seeded and the local Gemini
+key saved, run development first. Each output directory must be new:
+
+```powershell
+$env:TRIAGE_DATABASE_URL = 'postgresql://triage:local_demo_only@127.0.0.1:55432/creditmaxx_triage'
+.\backend\.venv\Scripts\python.exe tools/evaluate_triage.py --split development --provider gemini --output docs/triage/experiments/my-development-v1
+```
+
+Inspect `results.json` and manually review each recommendation against the
+incident, cited passage, and first check. Record that judgment in a separate
+review file; do not edit predictions. After deciding which configuration to
+freeze, evaluate held-out cases with that completed development directory:
+
+```powershell
+.\backend\.venv\Scripts\python.exe tools/evaluate_triage.py --split held_out --provider gemini --freeze-from docs/triage/experiments/my-development-v1 --output docs/triage/experiments/my-held-out-v1
+```
+
+The runner refuses changed prompt/search/provider settings or source/runbook
+hashes. It verifies the seeded database corpus matches the source guides and
+checks fixture hashes before calling the model. Labels are joined after
+predictions; only title, description, and retrieved guides enter the provider.
+It uses the production service but does not create support tickets. Generated
+ticket IDs in evaluation outputs are therefore not retrievable through the API.
+
+`manifest.json` records the configuration, source revision, and fingerprints
+before calls begin. `predictions.jsonl` flushes every outcome to disk; a crash
+can leave an incomplete experiment that must be retained. `results.json`
+contains the completed cases and automatic metrics. A new experiment is
+required for any rerun. The runner makes one logical attempt per case and has
+no retry loop; SDK transport behavior is separate. Completion is not an
+accuracy pass, and provider failures never earn correct-handoff credit.
+
+Use `--provider fake` only for a clearly labeled scripted experiment, not a
+Gemini accuracy claim. Manual citation review is separate from automatic
+metrics: those retain `manual_review_pending` rather than inventing a score.
+The committed [evaluation report](evaluation.md) links both raw results and
+the assistant's manual review. See [the guided walkthrough](walkthrough.md)
+to learn the request flow before explaining the project yourself.

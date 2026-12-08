@@ -173,8 +173,11 @@ triage disabled (the default).
 
 Phase 4 passed two synthetic live Gemini smoke cases through both the service
 and Docker API: a supported scan timeout and an out-of-scope bank-charge report.
-These are demo checks, not accuracy measurements. Held-out evaluation is next;
-valid citation IDs alone do not prove that a guide applies to an incident.
+Phase 5's first eight-case synthetic held-out run retrieved evidence for 5/5
+supported incidents, routed 2/5, and correctly handed off 3/3 unsupported
+incidents. Three Gemini 503 errors prevented routes; manual review found 1/2
+checks fully applicable. See the [evaluation report](docs/triage/evaluation.md)
+for raw results and limitations. Valid citation IDs alone do not prove relevance.
 
 See [setup and demo commands](docs/triage/setup.md), the
 [MVP plan](MVP_PLAN.md), and [phase evidence](docs/triage/README.md).

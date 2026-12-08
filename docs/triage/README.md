@@ -1,4 +1,4 @@
-# CreditMaxx triage: Phases 1–4
+# CreditMaxx triage: Phases 1–5
 
 This is an opt-in internal support extension. The API retrieves runbook evidence,
 asks the explicitly configured provider to assess it, validates the selected
@@ -85,10 +85,15 @@ supported development cases. This is a synthetic development retrieval result,
 not held-out evaluation or model accuracy. False-positive matches and a paraphrase
 miss are recorded in [Phase 3](phases/03.md). Phase 4 adds validated model output
 and passed two live smoke cases. An earlier model-availability failure and a
-provider error are retained alongside the successful runs. Phase 5 will measure
-development and held-out behavior and manually review citation relevance.
+provider error are retained alongside the successful runs. Phase 5 measured
+the first live held-out baseline: 5/5 retrieval, 2/5 routing, 3/3 correct handoff,
+and 3/8 provider failures. Full-check citation support was 1/2 on assistant
+manual review. See [evaluation](evaluation.md) for all cases and limitations.
+Phase 6 adds reproducible delivery and CI; Omar's personal walkthrough remains
+pending in the [practice guide](walkthrough.md).
 
 See [the full plan](../../MVP_PLAN.md) and [Phase 1 evidence](phases/01.md).
 See also [Phase 2 evidence](phases/02.md).
 See [Phase 3 evidence](phases/03.md) for retrieval results and limitations.
 See [Phase 4 evidence](phases/04.md) for live generation and failure handling.
+See [Phase 5 evidence](phases/05.md) for evaluation and the review record.
