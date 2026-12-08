@@ -1,7 +1,9 @@
-# CreditMaxx triage: Phase 1
+# CreditMaxx triage: Phases 1–2
 
-This is an internal support extension in preparation. No triage API or model
-recommendations exist yet. The existing CreditMaxx runtime is unchanged.
+This is an opt-in internal support extension. The Phase 2 API persists tickets
+and returns human review; model recommendations do not exist yet. Existing
+CreditMaxx behavior is preserved when the feature is disabled. See
+[setup and demo commands](setup.md).
 All incidents below are synthetic; none establishes an observed production bug.
 
 ## Runbooks
@@ -69,12 +71,14 @@ Use D09 from that same input file: a real bank double-charge complaint with no
 simulated transaction evidence. Expected: `needs_review`, no component/check.
 
 These are provisional defaults from the plan; Omar may choose another
-development case. The API commands will be added when the endpoint exists.
+development case. Phase 2 returns `model_integration_pending` for both: the
+expected supported/handoff distinction will be implemented in later phases.
 
 ## What comes next
 
-Phase 2 adds opt-in routes and transactional persistence in PostgreSQL. It must
-preserve current SQLite demo behavior. Phase 3 adds search; Phase 4 adds validated
+Phase 2 adds opt-in routes and transactional persistence in PostgreSQL while
+preserving SQLite demo behavior. Phase 3 adds search; Phase 4 adds validated
 model output. No retrieval accuracy or live-model score has been measured yet.
 
 See [the full plan](../../MVP_PLAN.md) and [Phase 1 evidence](phases/01.md).
+See also [Phase 2 evidence](phases/02.md).

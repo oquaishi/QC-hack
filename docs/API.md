@@ -423,3 +423,53 @@ Query: `days` (default 30, 1–365), `limit` for `recent` (default 50, 1–200).
 | `db.py` | Ayman | `init()` at startup (connect, migrate, seed idempotently); `mode() -> str`; `get_db()` FastAPI dependency |
 | `transaction_service.py` | Ayman | `await record_purchase(db, TransactionCreate) -> (Transaction, duplicate)` |
 | `gemini.py` | Nazeef | `await generate_coupon(name) -> SimulatedCoupon` (never raises, cached); `await parse_cart_image(bytes, mime) -> CartData` (raises `GeminiError`) |
+
+## Internal triage API (Phase 2, opt-in)
+
+Disabled unless `TRIAGE_ENABLED=true` when the backend starts. Disabled routes
+return 404 and are absent from OpenAPI. This feature has no authentication yet;
+use synthetic inputs locally and keep it disabled on the hosted app.
+`TRIAGE_DATABASE_URL` is separate from the purchase database. There is no
+SQLite fallback and no automatic triage migration during application startup.
+
+| Method | Endpoint | Result |
+|---|---|---|
+| GET | `/api/triage/health` | 200 ready or 503 unavailable; `status`, `database_ready`, `provider: "none"` |
+| GET | `/api/triage/runbooks/{section_id}` | Canonical guide or 404 `runbook_not_found` |
+| POST | `/api/triage` | 201 after both ticket and result commit |
+| GET | `/api/triage/tickets/{ticket_id}` | Persisted result or 404 `ticket_not_found`; malformed UUID is 422 |
+
+POST body: `{"title":"Scan timeout","description":"Synthetic cart upload returned a timeout warning."}`.
+Strings are trimmed; title must contain 1–200 characters and description 1–8000.
+Unknown fields, whitespace-only strings, and non-string input return 422.
+Every POST creates a new incident; this endpoint does not promise idempotent retries.
+
+Response example (illustrative ID):
+
+```json
+{
+  "ticket_id": "00000000-0000-0000-0000-000000000001",
+  "disposition": "needs_review",
+  "component": null,
+  "first_check": null,
+  "citations": [],
+  "reason": "Model integration pending; a human must review this incident.",
+  "reason_code": "model_integration_pending"
+}
+```
+
+Phase 2 always returns review, not a fake recommendation. Future `recommended`
+results require a component, first check, and citations. A citation has
+`section_id`, exact `excerpt`, and `url`. Review results contain no recommendation.
+The component allowlist is `transactions`, `rewards`, `recommendations`,
+`cart_scan`, `store_detection`.
+
+Runbook output fields: `section_id`, `component`, `excerpt`, `check_id`,
+`first_check`, `symptom`, `applies_when`, `review_boundary`.
+
+Health checks schema/table availability and a nonempty runbook corpus; it does
+not contact Gemini. Database failures return sanitized 503 `triage_unavailable`
+without a ticket ID. Ticket and result writes are one transaction, so a failed
+result INSERT rolls back the ticket. Provider is stored as `none` and prompt
+version as `phase2-no-model`. An unavailable triage database does not affect the
+original app health or routes when its own database remains available.

@@ -1,0 +1,14 @@
+.git
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/*.sqlite3*
+**/.env
+**/.env.*
+frontend
+e2e
+reports
+tools
+docs/triage/fixtures
+docs/triage/experiments

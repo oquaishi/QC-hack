@@ -10,6 +10,7 @@ Conventions:
 from __future__ import annotations
 
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -425,3 +426,55 @@ class HealthResponse(BaseModel):
     db_mode: str
     gemini_configured: bool
     version: str
+
+# --------------------------------------------------------------------------- internal triage
+
+TriageComponent = Literal['transactions', 'rewards', 'recommendations', 'cart_scan', 'store_detection']
+
+
+class TriageRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True, strict=True)
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(min_length=1, max_length=8000)
+
+
+class TriageCitation(BaseModel):
+    section_id: str
+    excerpt: str
+    url: str
+
+
+class TriageResponse(BaseModel):
+    ticket_id: UUID
+    disposition: Literal['recommended', 'needs_review']
+    component: TriageComponent | None
+    first_check: str | None
+    citations: list[TriageCitation]
+    reason: str
+    reason_code: str
+
+    @model_validator(mode='after')
+    def consistent_disposition(self):
+        if self.disposition == 'needs_review':
+            if self.component is not None or self.first_check is not None or self.citations:
+                raise ValueError('Review responses must not contain recommendations.')
+        elif not self.component or not self.first_check or not self.citations:
+            raise ValueError('Recommendations require component, check, and citations.')
+        return self
+
+
+class TriageRunbook(BaseModel):
+    section_id: str
+    component: TriageComponent
+    excerpt: str
+    check_id: str
+    first_check: str
+    symptom: str
+    applies_when: str
+    review_boundary: str
+
+
+class TriageHealth(BaseModel):
+    status: Literal['ok', 'unavailable']
+    database_ready: bool
+    provider: Literal['none']

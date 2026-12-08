@@ -161,3 +161,15 @@ Secrets live only in `backend/.env`, which is git-ignored.
 | Gemini, Scan, Deals | Nazeef | `backend/gemini.py`, `backend/routers/cart.py`, `frontend/src/screens/{scan,deals}/` |
 
 Shared contract changes (API fields, `types.ts`, dependencies) go through a PR that updates `docs/API.md`, `backend/schemas.py`, and `frontend/src/types.ts` together.
+
+## Internal incident triage extension
+
+An opt-in local support API now stores synthetic incidents in PostgreSQL and
+serves six code-grounded runbooks. Phase 2 always returns `needs_review` with
+`model_integration_pending`; no AI diagnosis is generated yet. Original
+CreditMaxx behavior is preserved with triage disabled (the default).
+
+See [setup and demo commands](docs/triage/setup.md), the
+[MVP plan](MVP_PLAN.md), and [phase evidence](docs/triage/README.md).
+The Compose demo uses port **8001** so it can coexist with the original local
+backend on 8000. Keep support routes disabled on the public deployment.

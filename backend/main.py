@@ -16,7 +16,7 @@ from starlette.concurrency import run_in_threadpool
 import db
 from config import settings
 from errors import install_error_handlers
-from routers import cards, cart, deals, missed, recommend, stack, transactions, wallet
+from routers import cards, cart, deals, missed, recommend, stack, transactions, wallet, triage
 from schemas import HealthResponse
 
 VERSION = "0.1.0"
@@ -43,6 +43,9 @@ install_error_handlers(app)
 
 for module in (cards, wallet, recommend, stack, deals, transactions, missed, cart):
     app.include_router(module.router)
+
+if settings.triage_enabled:
+    app.include_router(triage.router)
 
 
 @app.get("/api/health", response_model=HealthResponse, tags=["health"])

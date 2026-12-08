@@ -346,3 +346,44 @@ export interface HealthResponse {
   gemini_configured: boolean
   version: string
 }
+
+// ---------------------------------------------------------------- internal triage (opt-in)
+export type TriageComponent = 'transactions' | 'rewards' | 'recommendations' | 'cart_scan' | 'store_detection'
+
+export interface TriageRequest {
+  title: string
+  description: string
+}
+
+export interface TriageCitation {
+  section_id: string
+  excerpt: string
+  url: string
+}
+
+export interface TriageResponse {
+  ticket_id: string
+  disposition: 'recommended' | 'needs_review'
+  component: TriageComponent | null
+  first_check: string | null
+  citations: TriageCitation[]
+  reason: string
+  reason_code: string
+}
+
+export interface TriageRunbook {
+  section_id: string
+  component: TriageComponent
+  excerpt: string
+  check_id: string
+  first_check: string
+  symptom: string
+  applies_when: string
+  review_boundary: string
+}
+
+export interface TriageHealth {
+  status: 'ok' | 'unavailable'
+  database_ready: boolean
+  provider: 'none'
+}

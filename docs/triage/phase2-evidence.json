@@ -1,0 +1,47 @@
+{
+  "base_url": "http://127.0.0.1:8001",
+  "request": {
+    "title": "Cart scan timeout",
+    "description": "Synthetic screenshot upload returned source=sample and a Gemini timeout warning."
+  },
+  "response": {
+    "ticket_id": "d99329a6-3b6e-4d42-b2fd-24e3c4c30b73",
+    "disposition": "needs_review",
+    "component": null,
+    "first_check": null,
+    "citations": [],
+    "reason": "Model integration pending; a human must review this incident.",
+    "reason_code": "model_integration_pending"
+  },
+  "triage_health": {
+    "status": "ok",
+    "database_ready": true,
+    "provider": "none"
+  },
+  "blank_input_status": 422,
+  "sql_counts": {
+    "documents": 6,
+    "sections": 6,
+    "tickets": 1,
+    "results": 1
+  },
+  "sql_ticket": [
+    "d99329a6-3b6e-4d42-b2fd-24e3c4c30b73",
+    "Cart scan timeout",
+    "needs_review",
+    "none"
+  ],
+  "runbook_section": "CMX-SCAN-001",
+  "restart_verified": true,
+  "outage_check": {
+    "triage_health": 503,
+    "original_health": 200,
+    "triage_post": 503,
+    "error": {
+      "error": {
+        "code": "triage_unavailable",
+        "message": "Triage database is unavailable; check its setup."
+      }
+    }
+  }
+}
