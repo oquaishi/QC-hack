@@ -16,6 +16,10 @@ dist/
 .vercel/
 *.local
 
+# Generated verification output (curated evidence lives in docs/triage).
+/e2e/artifacts/triage-regression/
+/reports/triage-http*.json
+
 # OS / editors
 .DS_Store
 Thumbs.db

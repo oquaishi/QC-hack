@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: local_demo_only
       POSTGRES_DB: creditmaxx_triage
     ports:
-      - "127.0.0.1:55432:5432"
+      - "127.0.0.1:${TRIAGE_POSTGRES_PORT:-55432}:5432"
     volumes:
       - triage_postgres:/var/lib/postgresql/data
     healthcheck:
@@ -27,7 +27,7 @@ services:
       TRIAGE_PROVIDER: ${TRIAGE_PROVIDER:-none}
       SQLITE_PATH: /data/demo.sqlite3
     ports:
-      - "127.0.0.1:8001:8000"
+      - "127.0.0.1:${TRIAGE_API_PORT:-8001}:8000"
     volumes:
       - creditmaxx_demo:/data
     depends_on:
