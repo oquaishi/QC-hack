@@ -1,4 +1,4 @@
-# CreditMaxx triage: Phases 1–5
+# CreditMaxx triage: Phases 1–6
 
 This is an opt-in internal support extension. The API retrieves runbook evidence,
 asks the explicitly configured provider to assess it, validates the selected
@@ -89,11 +89,14 @@ provider error are retained alongside the successful runs. Phase 5 measured
 the first live held-out baseline: 5/5 retrieval, 2/5 routing, 3/3 correct handoff,
 and 3/8 provider failures. Full-check citation support was 1/2 on assistant
 manual review. See [evaluation](evaluation.md) for all cases and limitations.
-Phase 6 adds reproducible delivery and CI; Omar's personal walkthrough remains
-pending in the [practice guide](walkthrough.md).
+Phase 6 adds a verified [fresh-clone demo](fresh-start.md),
+[architecture](architecture.md), [interview notes](interview.md), and green
+GitHub CI in the [draft PR](https://github.com/oquaishi/QC-hack/pull/1).
+Omar's personal walkthrough remains pending in the [practice guide](walkthrough.md).
 
 See [the full plan](../../MVP_PLAN.md) and [Phase 1 evidence](phases/01.md).
 See also [Phase 2 evidence](phases/02.md).
 See [Phase 3 evidence](phases/03.md) for retrieval results and limitations.
 See [Phase 4 evidence](phases/04.md) for live generation and failure handling.
 See [Phase 5 evidence](phases/05.md) for evaluation and the review record.
+See [Phase 6 evidence](phases/06.md) for fresh-checkout and CI results.

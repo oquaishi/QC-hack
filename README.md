@@ -179,7 +179,15 @@ incidents. Three Gemini 503 errors prevented routes; manual review found 1/2
 checks fully applicable. See the [evaluation report](docs/triage/evaluation.md)
 for raw results and limitations. Valid citation IDs alone do not prove relevance.
 
-See [setup and demo commands](docs/triage/setup.md), the
+Start with the [fresh-clone demo](docs/triage/fresh-start.md). See also
+[setup and provider configuration](docs/triage/setup.md),
+[architecture](docs/triage/architecture.md), [interview preparation](docs/triage/interview.md), the
 [MVP plan](MVP_PLAN.md), and [phase evidence](docs/triage/README.md).
 The Compose demo uses port **8001** so it can coexist with the original local
 backend on 8000. Keep support routes disabled on the public deployment.
+
+[Draft integration PR](https://github.com/oquaishi/QC-hack/pull/1) ·
+[Verified CI run](https://github.com/oquaishi/QC-hack/actions/runs/48082710414).
+CI checks PostgreSQL-backed tests, frontend tests/build, focused purchase/rewards
+browser behavior, and Docker demo persistence without a Gemini key. It does not
+deploy triage or replace the separate live evaluation.
