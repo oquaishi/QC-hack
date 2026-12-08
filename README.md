@@ -164,11 +164,17 @@ Shared contract changes (API fields, `types.ts`, dependencies) go through a PR t
 
 ## Internal incident triage extension
 
-An opt-in local support API now stores synthetic incidents in PostgreSQL and
-serves six code-grounded runbooks. Phase 3 adds inspectable PostgreSQL search at
-`POST /api/triage/search` and a CLI. Ticket submission still returns `needs_review`
-with `model_integration_pending`; no AI diagnosis is generated yet. Original
-CreditMaxx behavior is preserved with triage disabled (the default).
+An opt-in local support API stores synthetic incidents in PostgreSQL, searches
+six code-grounded runbooks, and uses Gemini to select a component and first
+read-only check. The server validates selected IDs and returns canonical guide
+citations. Missing evidence, invalid output, and provider failures produce a
+saved human-review response. Original CreditMaxx behavior is preserved with
+triage disabled (the default).
+
+Phase 4 passed two synthetic live Gemini smoke cases through both the service
+and Docker API: a supported scan timeout and an out-of-scope bank-charge report.
+These are demo checks, not accuracy measurements. Held-out evaluation is next;
+valid citation IDs alone do not prove that a guide applies to an incident.
 
 See [setup and demo commands](docs/triage/setup.md), the
 [MVP plan](MVP_PLAN.md), and [phase evidence](docs/triage/README.md).

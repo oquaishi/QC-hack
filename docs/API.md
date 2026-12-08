@@ -424,7 +424,7 @@ Query: `days` (default 30, 1–365), `limit` for `recent` (default 50, 1–200).
 | `transaction_service.py` | Ayman | `await record_purchase(db, TransactionCreate) -> (Transaction, duplicate)` |
 | `gemini.py` | Nazeef | `await generate_coupon(name) -> SimulatedCoupon` (never raises, cached); `await parse_cart_image(bytes, mime) -> CartData` (raises `GeminiError`) |
 
-## Internal triage API (Phase 2, opt-in)
+## Internal triage API (opt-in, current through Phase 4)
 
 Disabled unless `TRIAGE_ENABLED=true` when the backend starts. Disabled routes
 return 404 and are absent from OpenAPI. This feature has no authentication yet;
@@ -434,7 +434,7 @@ SQLite fallback and no automatic triage migration during application startup.
 
 | Method | Endpoint | Result |
 |---|---|---|
-| GET | `/api/triage/health` | 200 ready or 503 unavailable; `status`, `database_ready`, `provider: "none"` |
+| GET | `/api/triage/health` | 200 ready or 503 unavailable; `status`, `database_ready`, `provider` (`none`, `fake`, `gemini`), `provider_configured` |
 | GET | `/api/triage/runbooks/{section_id}` | Canonical guide or 404 `runbook_not_found` |
 | POST | `/api/triage` | 201 after both ticket and result commit |
 | GET | `/api/triage/tickets/{ticket_id}` | Persisted result or 404 `ticket_not_found`; malformed UUID is 422 |
@@ -444,7 +444,8 @@ Strings are trimmed; title must contain 1–200 characters and description 1–8
 Unknown fields, whitespace-only strings, and non-string input return 422.
 Every POST creates a new incident; this endpoint does not promise idempotent retries.
 
-Response example (illustrative ID):
+Response example with default provider mode `none` and matching evidence
+(illustrative ID):
 
 ```json
 {
@@ -453,13 +454,16 @@ Response example (illustrative ID):
   "component": null,
   "first_check": null,
   "citations": [],
-  "reason": "Model integration pending; a human must review this incident.",
-  "reason_code": "model_integration_pending"
+  "reason": "The triage model is not configured. A human must review this incident.",
+  "reason_code": "provider_not_configured",
+  "provider": "none",
+  "model": "none",
+  "prompt_version": "triage-grounded-v1"
 }
 ```
 
-Phase 2 always returns review, not a fake recommendation. Future `recommended`
-results require a component, first check, and citations. A citation has
+With a configured provider, `recommended` results contain a component, canonical
+first check, and one citation. A citation has
 `section_id`, exact `excerpt`, and `url`. Review results contain no recommendation.
 The component allowlist is `transactions`, `rewards`, `recommendations`,
 `cart_scan`, `store_detection`.
@@ -470,8 +474,9 @@ Runbook output fields: `section_id`, `component`, `excerpt`, `check_id`,
 Health checks schema/table availability and a nonempty runbook corpus; it does
 not contact Gemini. Database failures return sanitized 503 `triage_unavailable`
 without a ticket ID. Ticket and result writes are one transaction, so a failed
-result INSERT rolls back the ticket. Provider is stored as `none` and prompt
-version as `phase2-no-model`. An unavailable triage database does not affect the
+result INSERT rolls back the ticket. Provider and prompt version are stored in
+dedicated result columns; the full response JSON also includes the model name.
+An unavailable triage database does not affect the
 original app health or routes when its own database remains available.
 
 ### POST /api/triage/search (Phase 3)
@@ -492,6 +497,38 @@ are used. Query parameters are bound to SQL, never interpolated into SQL text.
 
 An entry in `results` is a candidate guide, not an endorsed diagnosis. These
 matches can be irrelevant or conflict with the report's actual evidence. The
-later generation phase must assess applicability and validate selected checks.
+generation step assesses applicability and validates selected checks.
 Search does not create tickets. Invalid input is 422; database failures use the
 same sanitized 503 `triage_unavailable` envelope as the other triage endpoints.
+
+### Generation and failure handling (Phase 4)
+
+`POST /api/triage` now retrieves evidence, calls the explicitly configured
+provider with a bounded timeout, validates output, and commits ticket/result
+atomically. Provider calls happen outside the database transaction. The async
+route delegates synchronous database work to a thread pool.
+
+Response metadata: `provider` (`none`, `fake`, `gemini`), `model`, and
+`prompt_version` (`triage-grounded-v1`). Missing metadata on legacy saved
+responses defaults to `none` / `none` / `phase2-no-model`.
+`recommended` results use reason code `supported` and contain one canonical
+section citation and its canonical first check. No model-written diagnostic
+commands or explanations are returned. `needs_review` nulls component/check and
+returns empty citations. Review reason codes are:
+
+- `no_evidence`: retrieval returned nothing; no provider call occurs.
+- `insufficient_evidence`, `conflicting_evidence`, `out_of_scope`: model assessment.
+- `invalid_model_output`: schema or grounding validation failed.
+- `provider_not_configured`, `provider_timeout`, `provider_error`: technical failure.
+
+All of these outcomes return 201 only after persistence. Technical failures
+must not count as evidence-based correct handoffs in evaluation. Database
+failure still returns sanitized 503 with no saved-ticket claim. Health adds
+`provider_configured`; it is not a live-provider health probe.
+
+The model selects IDs rather than writing a check. The server requires one
+retrieved section, matching component/check, and a quoted incident substring of
+at least 12 characters. It also validates action-free review proposals. These
+are structural grounding checks, not proof that the selected guide is relevant;
+manual semantic review remains necessary. See `docs/triage/setup.md` for modes,
+secret configuration, the separate live smoke test, and explicit limitations.

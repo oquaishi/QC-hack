@@ -23,7 +23,7 @@ def api(monkeypatch):
     app = FastAPI()
     install_error_handlers(app)
     app.include_router(routes.router)
-    monkeypatch.setattr(routes, "settings", replace(routes.settings, triage_database_url=None))
+    monkeypatch.setattr(routes, "settings", replace(routes.settings, triage_database_url=None, triage_provider="none"))
     return TestClient(app)
 
 
@@ -58,7 +58,7 @@ def test_disabled_routes_and_original_sqlite_health():
 def test_unconfigured_health(api):
     response = api.get("/api/triage/health")
     assert response.status_code == 503
-    assert response.json() == {"status": "unavailable", "database_ready": False, "provider": "none"}
+    assert response.json() == {"status": "unavailable", "database_ready": False, "provider": "none", "provider_configured": False}
     assert api.post("/api/triage", json={"title": "Test", "description": "Synthetic"}).status_code == 503
 
 
@@ -80,6 +80,9 @@ def test_invalid_input_never_calls_store(api, payload):
 
 def test_sanitized_database_failure(api):
     class Broken:
+        def search(self, query):
+            raise psycopg.OperationalError("secret-dsn-and-password")
+
         def create(self, incident):
             raise psycopg.OperationalError("secret-dsn-and-password")
     api.app.dependency_overrides[routes.get_store] = lambda: Broken()
@@ -115,7 +118,7 @@ def test_real_postgres_ticket_survives_new_connection(api, store, monkeypatch):
     body = response.json()
     assert body["disposition"] == "needs_review"
     assert body["component"] is None and body["first_check"] is None and body["citations"] == []
-    assert body["reason_code"] == "model_integration_pending"
+    assert body["reason_code"] == "provider_not_configured"
     restarted_store = Store(store.url)
     assert restarted_store.result(body["ticket_id"]).model_dump(mode="json") == body
     with store.connect() as connection:
@@ -219,3 +222,43 @@ def test_search_database_error_is_sanitized(api):
     response = api.post('/api/triage/search', json={'title': 'scan', 'description': 'timeout'})
     assert response.status_code == 503
     assert 'secret' not in response.text
+
+# ---------------------------------------------------------------- Phase 4 provider + persistence
+
+def test_real_postgres_fake_recommendation_and_handoff(api, store):
+    from triage.providers import FakeProvider
+    api.app.dependency_overrides[routes.get_store] = lambda: store
+    api.app.dependency_overrides[routes.model_provider] = FakeProvider
+    response = api.post('/api/triage', json={
+        'title': 'Cart scan timeout',
+        'description': 'Synthetic screenshot upload returned a sample cart with a Gemini timeout warning.'})
+    assert response.status_code == 201
+    result = response.json()
+    assert result['disposition'] == 'recommended'
+    assert result['provider'] == 'fake'
+    assert result['model'] == 'deterministic-scan-demo-v1'
+    assert result['component'] == 'cart_scan'
+    canonical = api.get(result['citations'][0]['url']).json()
+    assert result['first_check'] == canonical['first_check']
+    assert result['citations'][0]['excerpt'] == canonical['excerpt']
+    assert api.get('/api/triage/tickets/' + result['ticket_id']).json() == result
+    review = api.post('/api/triage', json={'title': 'Charged twice',
+        'description': 'My bank statement has two card charges, but I have no simulated purchase IDs.'}).json()
+    assert review['disposition'] == 'needs_review'
+    assert review['first_check'] is None and review['component'] is None and review['citations'] == []
+    assert review['provider'] == 'fake'
+    with store.connect() as connection:
+        metadata = connection.execute('SELECT provider, prompt_version FROM triage_results WHERE ticket_id=%s',
+                                      (result['ticket_id'],)).fetchone()
+    assert metadata == {'provider': 'fake', 'prompt_version': 'triage-grounded-v1'}
+
+
+def test_real_postgres_legacy_response_compatibility(store):
+    from psycopg.types.json import Jsonb
+    saved = store.create(TriageRequest(title='Legacy', description='Synthetic saved result'))
+    legacy = saved.model_dump(mode='json', exclude={'provider', 'model', 'prompt_version'})
+    with store.connect() as connection:
+        connection.execute('UPDATE triage_results SET response=%s WHERE ticket_id=%s',
+                           (Jsonb(legacy), saved.ticket_id))
+    loaded = store.result(saved.ticket_id)
+    assert loaded.provider == 'none' and loaded.prompt_version == 'phase2-no-model'

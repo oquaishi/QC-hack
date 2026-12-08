@@ -452,6 +452,9 @@ class TriageResponse(BaseModel):
     citations: list[TriageCitation]
     reason: str
     reason_code: str
+    provider: Literal['none', 'fake', 'gemini'] = 'none'
+    model: str = 'none'
+    prompt_version: str = 'phase2-no-model'
 
     @model_validator(mode='after')
     def consistent_disposition(self):
@@ -477,7 +480,8 @@ class TriageRunbook(BaseModel):
 class TriageHealth(BaseModel):
     status: Literal['ok', 'unavailable']
     database_ready: bool
-    provider: Literal['none']
+    provider: Literal['none', 'fake', 'gemini']
+    provider_configured: bool = False
 
 
 class TriageEvidence(TriageRunbook):

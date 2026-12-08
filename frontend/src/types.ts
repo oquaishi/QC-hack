@@ -369,6 +369,9 @@ export interface TriageResponse {
   citations: TriageCitation[]
   reason: string
   reason_code: string
+  provider: 'none' | 'fake' | 'gemini'
+  model: string
+  prompt_version: string
 }
 
 export interface TriageRunbook {
@@ -385,7 +388,8 @@ export interface TriageRunbook {
 export interface TriageHealth {
   status: 'ok' | 'unavailable'
   database_ready: boolean
-  provider: 'none'
+  provider: 'none' | 'fake' | 'gemini'
+  provider_configured: boolean
 }
 
 export interface TriageEvidence extends TriageRunbook {

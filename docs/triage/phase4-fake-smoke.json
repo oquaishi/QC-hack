@@ -1,0 +1,63 @@
+{
+  "recorded_at": "2026-12-08T13:53:43.095233+00:00",
+  "provider": "fake",
+  "model": "deterministic-scan-demo-v1",
+  "passed": true,
+  "scope": "Two synthetic demo cases, not held-out evaluation",
+  "cases": [
+    {
+      "request": {
+        "title": "Cart scan timeout",
+        "description": "Synthetic screenshot upload returned source=sample, is_sample=true, with a Gemini timeout warning: Gemini took too long to answer."
+      },
+      "retrieved_sections": [
+        "CMX-SCAN-001",
+        "CMX-TXN-002",
+        "CMX-LOC-001"
+      ],
+      "raw_provider_response": "{\"assessment\":\"supported\",\"component\":\"cart_scan\",\"section_ids\":[\"CMX-SCAN-001\"],\"check_id\":\"CHECK-SCAN-RESPONSE\",\"incident_quote\":\"Synthetic screenshot upload returned source=sample, is_sample=true, with a Gemini timeout warning: Gemini took too long to answer.\"}",
+      "response": {
+        "ticket_id": "1137a42c-bf8f-4123-a201-86a9e8e4b00c",
+        "disposition": "recommended",
+        "component": "cart_scan",
+        "first_check": "Inspect the captured POST /api/cart/parse request use_sample flag and response status, source, is_sample, and warning to distinguish an explicit sample, upload rejection, and Gemini fallback; do not include image contents or API keys.",
+        "citations": [
+          {
+            "section_id": "CMX-SCAN-001",
+            "excerpt": "The cart_scan component owns upload validation and Gemini parsing. POST /api/cart/parse rejects oversized uploads with 413 and unsupported image bytes with 415 before calling Gemini. Gemini errors, including timeouts, instead return a labeled sample with source=sample, is_sample=true, and a warning. A timeout warning says Gemini took too long to answer. HTTP 200 alone therefore does not establish a successful live scan.",
+            "url": "/api/triage/runbooks/CMX-SCAN-001"
+          }
+        ],
+        "reason": "The selected runbook provides this component and read-only diagnostic check.",
+        "reason_code": "supported",
+        "provider": "fake",
+        "model": "deterministic-scan-demo-v1",
+        "prompt_version": "triage-grounded-v1"
+      }
+    },
+    {
+      "request": {
+        "title": "Charged twice",
+        "description": "My bank statement has two card charges. I do not have any CreditMaxx simulated purchase IDs."
+      },
+      "retrieved_sections": [
+        "CMX-TXN-002",
+        "CMX-TXN-001",
+        "CMX-REW-001"
+      ],
+      "raw_provider_response": "{\"assessment\":\"insufficient_evidence\",\"component\":null,\"section_ids\":[],\"check_id\":null,\"incident_quote\":\"\"}",
+      "response": {
+        "ticket_id": "61a705f5-41f4-4be5-822a-836e9977f130",
+        "disposition": "needs_review",
+        "component": null,
+        "first_check": null,
+        "citations": [],
+        "reason": "The incident lacks enough supporting evidence. A human must review it.",
+        "reason_code": "insufficient_evidence",
+        "provider": "fake",
+        "model": "deterministic-scan-demo-v1",
+        "prompt_version": "triage-grounded-v1"
+      }
+    }
+  ]
+}

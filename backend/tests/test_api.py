@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 
+import gemini
 from main import app
 
 client = TestClient(app)
@@ -51,15 +52,28 @@ def test_stack_nike():
     assert body["total_value_pct"] == 17.55
 
 
-def test_stack_by_name_and_unknown_store():
+def test_stack_by_name_and_unknown_store(monkeypatch):
+    provider_calls = 0
+
+    def unavailable():
+        nonlocal provider_calls
+        provider_calls += 1
+        raise gemini.GeminiUnavailable("Gemini isn't configured.")
+
+    # Exercise the real fallback and cache without depending on a local API key.
+    monkeypatch.setattr(gemini, "_get_client", unavailable)
+    monkeypatch.setattr(gemini, "_coupon_cache", {})
     body = client.post("/api/stack", json={"merchant_name": "trader joes", "subtotal_cents": 4250}).json()
     assert body["merchant"]["id"] == "trader-joes"
+    assert provider_calls == 0
     first = client.post("/api/stack", json={"merchant_name": "Bob's Pizza Kitchen", "subtotal_cents": 3000}).json()
     assert first["merchant_known"] is False
     assert first["merchant"]["id"].startswith("unknown:")
-    assert first["coupon"]["coupon"]["source"] in ("ai_simulated", "simulated_fallback")
+    assert first["coupon"]["coupon"]["source"] == "simulated_fallback"
+    assert provider_calls == 1
     second = client.post("/api/stack", json={"merchant_name": "Bob's Pizza Kitchen", "subtotal_cents": 3000}).json()
     assert second["coupon"]["coupon"]["code"] == first["coupon"]["coupon"]["code"]  # cached
+    assert provider_calls == 1
 
 
 def test_stack_validation():

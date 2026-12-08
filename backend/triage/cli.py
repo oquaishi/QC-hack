@@ -59,7 +59,7 @@ def main():
         elif not store.readiness():
             parser.exit(1, "Triage is not ready; migrate and seed first.\n")
         else:
-            print("Triage database ready; provider=none (Phase 2).")
+            print(f"Triage database ready; configured provider mode={settings.triage_provider} (not a live-model check).")
     except psycopg.Error:
         parser.exit(1, "Triage database operation failed; verify connection and migration state.\n")
     except (ValueError, OSError) as exc:

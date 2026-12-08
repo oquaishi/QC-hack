@@ -1,8 +1,9 @@
-# CreditMaxx triage: Phases 1–3
+# CreditMaxx triage: Phases 1–4
 
-This is an opt-in internal support extension. The API persists tickets and
-returns human review; search now exposes candidate evidence through a separate
-endpoint and CLI. Model recommendations do not exist yet. Existing
+This is an opt-in internal support extension. The API retrieves runbook evidence,
+asks the explicitly configured provider to assess it, validates the selected
+guide/check, and persists a recommendation or human-review result. Search also
+exposes candidate evidence through a separate endpoint and CLI. Existing
 CreditMaxx behavior is preserved when the feature is disabled. See
 [setup and demo commands](setup.md).
 All incidents below are synthetic; none establishes an observed production bug.
@@ -71,9 +72,10 @@ component `cart_scan`, check `CHECK-SCAN-RESPONSE`.
 Use D09 from that same input file: a real bank double-charge complaint with no
 simulated transaction evidence. Expected: `needs_review`, no component/check.
 
-These are provisional defaults from the plan; Omar may choose another
-development case. Phase 2 returns `model_integration_pending` for both: the
-expected supported/handoff distinction will be implemented in later phases.
+Phase 4's separate two-case synthetic smoke checks demonstrate this
+supported/handoff distinction with live Gemini. Their exact requests, raw
+proposals, citations, and persisted outputs are linked in [Phase 4](phases/04.md).
+Default provider mode `none` returns review; `fake` is a labeled scripted demo.
 
 ## What comes next
 
@@ -81,8 +83,12 @@ Phase 2 added transactional persistence while preserving SQLite demo behavior.
 Phase 3 added lexical search: acceptable evidence was in the top three for 8/8
 supported development cases. This is a synthetic development retrieval result,
 not held-out evaluation or model accuracy. False-positive matches and a paraphrase
-miss are recorded in [Phase 3](phases/03.md). Phase 4 adds validated model output.
+miss are recorded in [Phase 3](phases/03.md). Phase 4 adds validated model output
+and passed two live smoke cases. An earlier model-availability failure and a
+provider error are retained alongside the successful runs. Phase 5 will measure
+development and held-out behavior and manually review citation relevance.
 
 See [the full plan](../../MVP_PLAN.md) and [Phase 1 evidence](phases/01.md).
 See also [Phase 2 evidence](phases/02.md).
 See [Phase 3 evidence](phases/03.md) for retrieval results and limitations.
+See [Phase 4 evidence](phases/04.md) for live generation and failure handling.

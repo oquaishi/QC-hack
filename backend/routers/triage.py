@@ -1,15 +1,18 @@
-"""Opt-in local support endpoints. No provider calls in Phase 2."""
+"""Opt-in support endpoints with explicit provider mode and grounded output."""
 
 import logging
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Response
+from starlette.concurrency import run_in_threadpool
 import psycopg
 
 from config import settings
 from errors import ApiError
 from schemas import TriageHealth, TriageRequest, TriageResponse, TriageRunbook, TriageSearchResponse
 from triage.store import Store, SEARCH_VERSION
+from triage.providers import get_provider, Provider
+from triage.service import generate_result
 
 router = APIRouter(prefix="/api/triage", tags=["triage"])
 log = logging.getLogger("uvicorn.error")
@@ -19,6 +22,10 @@ def get_store() -> Store:
     if not settings.triage_database_url:
         raise ApiError(503, "triage_unavailable", "Triage PostgreSQL is not configured.")
     return Store(settings.triage_database_url)
+
+
+def model_provider() -> Provider:
+    return get_provider(settings)
 
 
 def unavailable():
@@ -36,8 +43,10 @@ def health(response: Response) -> TriageHealth:
         except psycopg.Error:
             log.error("triage_database_failure")
     response.status_code = 200 if ready else 503
+    provider = model_provider()
+    configured = provider.name == "fake" or (provider.name == "gemini" and settings.gemini_configured)
     return TriageHealth(status="ok" if ready else "unavailable", database_ready=ready,
-                        provider="none")
+                        provider=provider.name, provider_configured=configured)
 
 
 @router.get("/runbooks/{section_id}", response_model=TriageRunbook)
@@ -52,9 +61,12 @@ def runbook(section_id: str, store: Store = Depends(get_store)) -> TriageRunbook
 
 
 @router.post("", response_model=TriageResponse, status_code=201)
-def triage(incident: TriageRequest, store: Store = Depends(get_store)) -> TriageResponse:
+async def triage(incident: TriageRequest, store: Store = Depends(get_store),
+                 provider: Provider = Depends(model_provider)) -> TriageResponse:
     try:
-        return store.create(incident)
+        evidence = await run_in_threadpool(store.search, f"{incident.title} {incident.description}")
+        result = await generate_result(incident, evidence, provider, settings.gemini_timeout_s)
+        return await run_in_threadpool(store.create, incident, result)
     except psycopg.Error:
         raise unavailable() from None
 

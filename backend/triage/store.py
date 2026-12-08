@@ -97,8 +97,8 @@ class Store:
             ORDER BY score DESC, section_id ASC LIMIT 3""", (expression,)).fetchall()
         return [TriageEvidence(**row, url=f"/api/triage/runbooks/{row['section_id']}") for row in rows]
 
-    def create(self, incident: TriageRequest) -> TriageResponse:
-        result = TriageResponse(
+    def create(self, incident: TriageRequest, result: TriageResponse | None = None) -> TriageResponse:
+        result = result or TriageResponse(
             ticket_id=uuid4(), disposition="needs_review", component=None, first_check=None,
             citations=[], reason="Model integration pending; a human must review this incident.",
             reason_code="model_integration_pending")
@@ -114,7 +114,7 @@ class Store:
         connection.execute("""INSERT INTO triage_results
             (ticket_id,disposition,response,provider,prompt_version) VALUES (%s,%s,%s,%s,%s)""",
             (result.ticket_id, result.disposition, Jsonb(result.model_dump(mode="json")),
-             "none", "phase2-no-model"))
+             result.provider, result.prompt_version))
 
     def result(self, ticket_id: UUID) -> TriageResponse | None:
         with self.connect() as connection:

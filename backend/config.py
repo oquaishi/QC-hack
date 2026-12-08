@@ -45,6 +45,7 @@ class Settings:
     seed_demo_data: bool
     triage_enabled: bool = False
     triage_database_url: str | None = None
+    triage_provider: str = "none"
 
     @property
     def gemini_configured(self) -> bool:
@@ -72,6 +73,7 @@ def load_settings() -> Settings:
         seed_demo_data=_bool("SEED_DEMO_DATA", True),
         triage_enabled=_bool("TRIAGE_ENABLED", False),
         triage_database_url=os.getenv("TRIAGE_DATABASE_URL") or None,
+        triage_provider=os.getenv("TRIAGE_PROVIDER", "none").strip().lower(),
     )
 
 

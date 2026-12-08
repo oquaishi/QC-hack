@@ -17,11 +17,14 @@ services:
       retries: 20
   backend:
     build: .
+    env_file:
+      - path: backend/.env
+        required: false
     environment:
       TRIAGE_ENABLED: "true"
       TRIAGE_DATABASE_URL: postgresql://triage:local_demo_only@postgres:5432/creditmaxx_triage
       DATABASE_URL: ""
-      GEMINI_API_KEY: ""
+      TRIAGE_PROVIDER: ${TRIAGE_PROVIDER:-none}
       SQLITE_PATH: /data/demo.sqlite3
     ports:
       - "127.0.0.1:8001:8000"
